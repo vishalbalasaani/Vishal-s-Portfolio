@@ -416,7 +416,7 @@ export default function Contact() {
             </div>
             <div>
               <p className="text-sm font-bold text-foreground">Message Sent!</p>
-              <p className="text-xs text-muted">Your lead has been submitted to n8n.</p>
+              <p className="text-xs text-muted">I'll get back to you within 24 hours.</p>
             </div>
           </motion.div>
         )}
