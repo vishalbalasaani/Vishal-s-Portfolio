@@ -58,9 +58,9 @@ export default function Footer() {
             <div className="space-y-3">
               <a
                 href="mailto:Vishal%20Balasaani%20%3cvishalbalasani2003@gmail.com%3e"
-                className="text-muted hover:text-white transition-colors duration-300"
+                className="flex items-center gap-2 text-sm text-muted hover:text-foreground transition-colors"
               >
-                <Mail size={20} />
+                <Mail size={14} />
                 vishalbalasani2003@gmail.com
               </a>
               <a
