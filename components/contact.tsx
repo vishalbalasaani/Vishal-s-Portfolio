@@ -3,7 +3,7 @@
 import { useState } from "react";
 import SectionHeading from "./section-heading";
 import AnimatedWrapper from "./animated-wrapper";
-import { Send, Mail, Phone, MapPin, Check } from "lucide-react";
+import { Send, Mail, Phone, MapPin, Check, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const LinkedinIcon = ({ size = 18 }: { size?: number }) => (
@@ -24,6 +24,7 @@ export default function Contact() {
     email: "",
     phone: "",
     company: "",
+    service: "",
     message: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -45,6 +46,10 @@ export default function Contact() {
       newErrors.phone = "Phone number is required.";
     }
 
+    if (!formData.service) {
+      newErrors.service = "Please select a service.";
+    }
+
     if (!formData.message.trim()) {
       newErrors.message = "Project requirement is required.";
     }
@@ -54,7 +59,7 @@ export default function Contact() {
   };
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
     if (errors[e.target.name]) {
@@ -86,7 +91,7 @@ export default function Contact() {
 
       setSubmitted(true);
       setShowToast(true);
-      setFormData({ name: "", email: "", phone: "", company: "", message: "" });
+      setFormData({ name: "", email: "", phone: "", company: "", service: "", message: "" });
       setErrors({});
       
       setTimeout(() => {
@@ -197,6 +202,35 @@ export default function Contact() {
                     className="w-full px-4 py-3 text-sm bg-background border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all placeholder:text-muted/60"
                   />
                 </div>
+              </div>
+
+              <div className="relative">
+                <label
+                  htmlFor="contact-service"
+                  className="block text-sm font-medium text-foreground mb-1.5"
+                >
+                  Service Needed <span className="text-primary">*</span>
+                </label>
+                <div className="relative">
+                  <select
+                    id="contact-service"
+                    name="service"
+                    required
+                    value={formData.service}
+                    onChange={handleChange}
+                    className={`w-full px-4 py-3 text-sm bg-background border ${errors.service ? 'border-red-500/50 focus:border-red-500 focus:ring-red-500/20' : 'border-border focus:border-primary/40 focus:ring-primary/20'} rounded-xl focus:outline-none focus:ring-2 transition-all appearance-none cursor-pointer text-foreground`}
+                  >
+                    <option value="" disabled className="text-muted">Select a service</option>
+                    <option value="Website Development">Website Development</option>
+                    <option value="AI Automation">AI Automation</option>
+                    <option value="AI Agent">AI Agent</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
+                    <ChevronDown className="w-4 h-4 text-muted" />
+                  </div>
+                </div>
+                {errors.service && <p className="text-red-400 text-xs mt-1.5">{errors.service}</p>}
               </div>
 
               <div>
