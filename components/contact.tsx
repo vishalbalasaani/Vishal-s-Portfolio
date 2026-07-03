@@ -69,13 +69,20 @@ export default function Contact() {
     setIsSubmitting(true);
     
     try {
-      // Send data to the local n8n webhook
+      // Convert formData to URLSearchParams to allow 'no-cors' mode
+      const formBody = new URLSearchParams();
+      Object.entries(formData).forEach(([key, value]) => {
+        formBody.append(key, value);
+      });
+
+      // Send data to the local n8n webhook using no-cors to bypass browser blocking
       await fetch("http://localhost:5678/webhook-test/Lead%20gen", {
         method: "POST",
+        mode: "no-cors",
         headers: {
-          "Content-Type": "application/json",
+          "Content-Type": "application/x-www-form-urlencoded",
         },
-        body: JSON.stringify(formData),
+        body: formBody.toString(),
       });
 
       setSubmitted(true);
