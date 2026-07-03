@@ -69,18 +69,14 @@ export default function Contact() {
     setIsSubmitting(true);
     
     try {
-      // Send data to our internal Next.js API route (which will forward it to n8n)
-      const response = await fetch("/api/contact", {
+      // Send directly from frontend to n8n. 
+      // We purposefully omit the 'Content-Type: application/json' header to prevent 
+      // the browser from sending a CORS preflight (OPTIONS) request, which n8n blocks.
+      await fetch("http://localhost:5678/webhook-test/Lead%20gen", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        mode: "no-cors",
         body: JSON.stringify(formData),
       });
-
-      if (!response.ok) {
-        throw new Error("Failed to send");
-      }
 
       setSubmitted(true);
       setShowToast(true);
