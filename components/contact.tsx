@@ -3,7 +3,8 @@
 import { useState } from "react";
 import SectionHeading from "./section-heading";
 import AnimatedWrapper from "./animated-wrapper";
-import { Send, Mail, Phone, MapPin } from "lucide-react";
+import { Send, Mail, Phone, MapPin, Check } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 const LinkedinIcon = ({ size = 18 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
@@ -27,6 +28,8 @@ export default function Contact() {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showToast, setShowToast] = useState(false);
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
@@ -59,16 +62,37 @@ export default function Contact() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
     
-    // Form submission logic — integrate with Formspree, EmailJS, or API route
-    console.log("Form data:", formData);
-    setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 4000);
-    setFormData({ name: "", email: "", phone: "", company: "", message: "" });
-    setErrors({});
+    setIsSubmitting(true);
+    
+    try {
+      // Send data to the local n8n webhook
+      await fetch("http://localhost:5678/webhook-test/Lead%20gen", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      setSubmitted(true);
+      setShowToast(true);
+      setFormData({ name: "", email: "", phone: "", company: "", message: "" });
+      setErrors({});
+      
+      setTimeout(() => {
+        setSubmitted(false);
+        setShowToast(false);
+      }, 4000);
+    } catch (error) {
+      console.error("Webhook error:", error);
+      alert("Failed to send message. Please ensure your n8n local server is running.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -191,10 +215,12 @@ export default function Contact() {
 
               <button
                 type="submit"
-                disabled={submitted}
+                disabled={isSubmitting || submitted}
                 className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3.5 text-sm font-medium text-white bg-[#39393A] rounded-xl hover:bg-[#4A4A4B] transition-all duration-300 shadow-lg shadow-black/20 hover:shadow-xl hover:shadow-black/25 disabled:opacity-70 disabled:cursor-not-allowed"
               >
-                {submitted ? (
+                {isSubmitting ? (
+                  "Sending..."
+                ) : submitted ? (
                   "Message Sent ✓"
                 ) : (
                   <>
@@ -297,6 +323,26 @@ export default function Contact() {
           </AnimatedWrapper>
         </div>
       </div>
+
+      {/* Success Message Popup (Toast) */}
+      <AnimatePresence>
+        {showToast && (
+          <motion.div
+            initial={{ opacity: 0, y: 50, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 50, scale: 0.9 }}
+            className="fixed bottom-6 right-6 z-50 flex items-center gap-4 bg-card border border-border shadow-2xl p-4 rounded-2xl"
+          >
+            <div className="w-10 h-10 rounded-full bg-green-500/10 flex items-center justify-center shrink-0">
+              <Check className="w-5 h-5 text-green-500" />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-foreground">Message Sent!</p>
+              <p className="text-xs text-muted">Your lead has been submitted to n8n.</p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
