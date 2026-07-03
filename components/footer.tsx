@@ -58,17 +58,17 @@ export default function Footer() {
             <div className="space-y-3">
               <a
                 href="mailto:Vishal%20Balasaani%20%3cvishalbalasani2003@gmail.com%3e"
-                className="flex items-center gap-2 text-sm text-muted hover:text-foreground transition-colors"
+                className="flex items-center gap-2.5 text-sm text-muted hover:text-foreground transition-colors group w-fit"
               >
-                <Mail size={14} />
-                vishalbalasani2003@gmail.com
+                <Mail size={15} className="shrink-0" />
+                <span className="break-all">vishalbalasani2003@gmail.com</span>
               </a>
               <a
                 href="tel:8520936604"
-                className="flex items-center gap-2 text-sm text-muted hover:text-foreground transition-colors"
+                className="flex items-center gap-2.5 text-sm text-muted hover:text-foreground transition-colors group w-fit"
               >
-                <Phone size={14} />
-                8520936604
+                <Phone size={15} className="shrink-0" />
+                <span>8520936604</span>
               </a>
             </div>
           </div>
