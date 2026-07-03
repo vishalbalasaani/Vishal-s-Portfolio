@@ -220,11 +220,11 @@ export default function Contact() {
                     onChange={handleChange}
                     className={`w-full px-4 py-3 text-sm bg-background border ${errors.service ? 'border-red-500/50 focus:border-red-500 focus:ring-red-500/20' : 'border-border focus:border-primary/40 focus:ring-primary/20'} rounded-xl focus:outline-none focus:ring-2 transition-all appearance-none cursor-pointer text-foreground`}
                   >
-                    <option value="" disabled className="text-muted">Select a service</option>
-                    <option value="Website Development">Website Development</option>
-                    <option value="AI Automation">AI Automation</option>
-                    <option value="AI Agent">AI Agent</option>
-                    <option value="Other">Other</option>
+                    <option value="" disabled className="bg-[#1C1C1D] text-muted">Select a service</option>
+                    <option value="Website Development" className="bg-[#1C1C1D]">Website Development</option>
+                    <option value="AI Automation" className="bg-[#1C1C1D]">AI Automation</option>
+                    <option value="AI Agent" className="bg-[#1C1C1D]">AI Agent</option>
+                    <option value="Other" className="bg-[#1C1C1D]">Other</option>
                   </select>
                   <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
                     <ChevronDown className="w-4 h-4 text-muted" />
