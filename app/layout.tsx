@@ -64,7 +64,7 @@ export default function RootLayout({
                 "AI Automation Consultant helping businesses save time through AI automations, AI agents, and modern websites.",
               url: "https://vishalbalasaani.com",
               telephone: "8520936604",
-              email: "vishalbalasaani@gmail.com",
+              email: "vishalbalasani2003@gmail.com",
               serviceType: [
                 "AI Automation",
                 "AI Agents",
