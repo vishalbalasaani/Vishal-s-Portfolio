@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import SectionHeading from "./section-heading";
 import AnimatedWrapper from "./animated-wrapper";
 import { Send, Mail, Phone, MapPin, Check, ChevronDown } from "lucide-react";
@@ -31,6 +31,20 @@ export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showToast, setShowToast] = useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const services = ["Website Development", "AI Automation", "AI Agent", "Other"];
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
@@ -204,7 +218,7 @@ export default function Contact() {
                 </div>
               </div>
 
-              <div className="relative">
+              <div className="relative" ref={dropdownRef}>
                 <label
                   htmlFor="contact-service"
                   className="block text-sm font-medium text-foreground mb-1.5"
@@ -212,23 +226,47 @@ export default function Contact() {
                   Service Needed <span className="text-primary">*</span>
                 </label>
                 <div className="relative">
-                  <select
-                    id="contact-service"
-                    name="service"
-                    required
-                    value={formData.service}
-                    onChange={handleChange}
-                    className={`w-full px-4 py-3 text-sm bg-background border ${errors.service ? 'border-red-500/50 focus:border-red-500 focus:ring-red-500/20' : 'border-border focus:border-primary/40 focus:ring-primary/20'} rounded-xl focus:outline-none focus:ring-2 transition-all appearance-none cursor-pointer text-foreground`}
+                  {/* Custom Select Button */}
+                  <div
+                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                    className={`w-full px-4 py-3 text-sm bg-background border ${errors.service ? 'border-red-500/50' : isDropdownOpen ? 'border-primary/40 ring-2 ring-primary/20' : 'border-border hover:border-primary/40'} rounded-xl transition-all cursor-pointer flex items-center justify-between`}
                   >
-                    <option value="" disabled className="bg-[#1C1C1D] text-muted">Select a service</option>
-                    <option value="Website Development" className="bg-[#1C1C1D]">Website Development</option>
-                    <option value="AI Automation" className="bg-[#1C1C1D]">AI Automation</option>
-                    <option value="AI Agent" className="bg-[#1C1C1D]">AI Agent</option>
-                    <option value="Other" className="bg-[#1C1C1D]">Other</option>
-                  </select>
-                  <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
-                    <ChevronDown className="w-4 h-4 text-muted" />
+                    <span className={formData.service ? "text-foreground" : "text-muted/60"}>
+                      {formData.service || "Select a service"}
+                    </span>
+                    <ChevronDown className={`w-4 h-4 text-muted transition-transform duration-300 ${isDropdownOpen ? 'rotate-180' : ''}`} />
                   </div>
+
+                  {/* Custom Dropdown Menu */}
+                  <AnimatePresence>
+                    {isDropdownOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        transition={{ duration: 0.15 }}
+                        className="absolute z-50 w-full mt-2 bg-[#1C1C1D] border border-border rounded-xl shadow-2xl overflow-hidden"
+                      >
+                        {services.map((service) => (
+                          <div
+                            key={service}
+                            onClick={() => {
+                              setFormData({ ...formData, service });
+                              setErrors({ ...errors, service: "" });
+                              setIsDropdownOpen(false);
+                            }}
+                            className={`px-4 py-3 text-sm cursor-pointer transition-colors ${
+                              formData.service === service 
+                                ? 'bg-primary/10 text-white' 
+                                : 'text-muted hover:bg-[#2A2A2B] hover:text-white'
+                            }`}
+                          >
+                            {service}
+                          </div>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
                 {errors.service && <p className="text-red-400 text-xs mt-1.5">{errors.service}</p>}
               </div>
