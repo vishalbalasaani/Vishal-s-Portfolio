@@ -215,7 +215,7 @@ export default function Contact() {
                 </h3>
                 <div className="space-y-4">
                   <a
-                    href="mailto:vishalbalasaani04@gmail.com"
+                    href="mailto:vishalbalasaani@gmail.com"
                     className="flex items-center gap-3 group"
                   >
                     <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-[#39393A] transition-colors">
@@ -224,7 +224,7 @@ export default function Contact() {
                     <div>
                       <p className="text-xs text-muted">Email</p>
                       <p className="text-sm font-medium text-foreground group-hover:text-white transition-colors">
-                        vishalbalasaani04@gmail.com
+                        vishalbalasaani@gmail.com
                       </p>
                     </div>
                   </a>

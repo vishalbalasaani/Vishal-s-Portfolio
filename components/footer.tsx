@@ -57,11 +57,11 @@ export default function Footer() {
             </h4>
             <div className="space-y-3">
               <a
-                href="mailto:vishalbalasaani04@gmail.com"
-                className="flex items-center gap-2 text-sm text-muted hover:text-foreground transition-colors"
+                href="mailto:vishalbalasaani@gmail.com"
+                className="text-muted hover:text-white transition-colors duration-300"
               >
-                <Mail size={14} />
-                vishalbalasaani04@gmail.com
+                <Mail size={20} />
+                vishalbalasaani@gmail.com
               </a>
               <a
                 href="tel:8520936604"
