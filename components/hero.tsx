@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { ArrowRight, ChevronRight } from "lucide-react";
-import Image from "next/image";
+import LazyVideo from "./lazy-video";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -28,136 +28,109 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative min-h-screen flex items-center overflow-hidden"
+      className="relative min-h-[82svh] sm:min-h-[86svh] lg:min-h-[min(90vh,760px)] flex items-center overflow-hidden bg-background pt-20 pb-8 md:pt-22 md:pb-10"
     >
-      {/* ===== PHOTO — absolute positioned, right side, gradient blend ===== */}
-      <div className="absolute inset-0 pointer-events-none">
-        {/* Photo container — vertically centered to align with text */}
-        <div className="absolute inset-y-0 right-0 w-full md:w-[60%] lg:w-[55%] flex items-center justify-center md:justify-end">
-
-          {/* Mask applied directly to the image wrapper so the fade tightly follows the image size */}
-          <div
-            className="relative w-[140%] sm:w-[110%] md:w-[80%] lg:w-[75%] xl:w-[70%] aspect-square md:mr-8 lg:mr-12"
-            style={{
-              WebkitMaskImage: "radial-gradient(circle at 50% 50%, black 45%, transparent 75%)",
-              maskImage: "radial-gradient(circle at 50% 50%, black 45%, transparent 75%)"
-            }}
-          >
-            <img
-              src="/my-photo-final.png?v=1"
-              alt="Profile Picture"
-              className="w-full h-full object-contain mix-blend-lighten opacity-95"
-            />
-          </div>
-
-          {/* Left gradient blend — fades photo into background horizontally */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to right, #0A0A0A 0%, rgba(10,10,10,0.9) 15%, transparent 45%)",
-            }}
+      {/* ===== 4K STUDIO PORTRAIT BACKGROUND VIDEO (NO BLUR, SEAMLESS DARK BLEND) ===== */}
+      <div className="absolute inset-0 z-0 pointer-events-none select-none flex items-center justify-center bg-background">
+        <div className="relative w-full h-full md:w-auto md:h-full md:max-w-full md:aspect-video">
+          <LazyVideo
+            src="/hero-studio.mp4?v=2"
+            priority
+            className="w-full h-full object-cover object-[86%_center] md:object-center mix-blend-lighten"
           />
 
-          {/* Bottom gradient blend */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to top, #0A0A0A 0%, rgba(10,10,10,0.7) 15%, transparent 35%)",
-            }}
-          />
-
-          {/* Top gradient blend */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to bottom, #0A0A0A 0%, rgba(10,10,10,0.5) 10%, transparent 25%)",
-            }}
-          />
+          {/* Desktop soft edge fades — eliminates any remaining ambient edge into #0A0A0A */}
+          <div className="hidden md:block absolute inset-y-0 left-0 w-44 bg-gradient-to-r from-[#0A0A0A] to-transparent" />
+          <div className="hidden md:block absolute inset-y-0 right-0 w-44 bg-gradient-to-l from-[#0A0A0A] to-transparent" />
+          <div className="hidden md:block absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#0A0A0A] to-transparent" />
+          <div className="hidden md:block absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0A0A0A] to-transparent" />
         </div>
 
-        {/* Mobile overlay — stronger fade for text readability so text pops over the image */}
+        {/* Left-to-right readability scrim (keeps portrait & spotlight sharp) */}
         <div
-          className="absolute inset-0 md:hidden"
+          className="hidden md:block absolute inset-0"
           style={{
             background:
-              "linear-gradient(to bottom, rgba(10,10,10,0.9) 0%, rgba(10,10,10,0.7) 50%, rgba(10,10,10,0.9) 100%)",
+              "linear-gradient(90deg, rgba(10,10,10,0.8) 0%, rgba(10,10,10,0.44) 44%, rgba(10,10,10,0.04) 76%, rgba(10,10,10,0.12) 100%)",
+          }}
+        />
+
+        {/* Mobile scrim — keeps text crisp while portrait video stays visible behind it */}
+        <div
+          className="md:hidden absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to bottom, rgba(10,10,10,0.72) 0%, rgba(10,10,10,0.46) 50%, rgba(10,10,10,0.88) 100%)",
+          }}
+        />
+
+        {/* Top & bottom edge blends cleanly into #0A0A0A page background */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(10,10,10,0.45) 0%, transparent 16%, transparent 84%, #0A0A0A 100%)",
           }}
         />
       </div>
 
       {/* ===== CONTENT ===== */}
-      <div className="relative z-10 mx-auto max-w-6xl px-6 lg:px-8 w-full pt-28 pb-20 md:pt-32 md:pb-24">
+      <div className="relative z-10 mx-auto max-w-6xl px-6 lg:px-8 w-full">
         <motion.div
           variants={containerVariants}
           initial="hidden"
           animate="visible"
-          className="max-w-xl lg:max-w-lg"
+          className="max-w-xl"
         >
-          {/* Badge */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.5 }}
-            className="mb-8"
+          {/* Role label */}
+          <motion.p
+            variants={itemVariants}
+            className="text-xs sm:text-sm font-medium tracking-[0.2em] uppercase text-[#8E8E93] mb-4 flex items-center gap-3"
           >
-            <span className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium tracking-wide text-white/90 bg-white/5 backdrop-blur-sm rounded-full border border-white/10 shadow-sm">
-              <span className="w-1.5 h-1.5 rounded-full bg-white/80 animate-pulse" />
-              AI Automations &middot; AI Agents &middot; Websites
-            </span>
-          </motion.div>
+            <span className="w-6 h-px bg-[#5C5C60]" />
+            <span>AI Automation &amp; Web Development</span>
+          </motion.p>
 
           {/* Headline */}
           <motion.h1
             variants={itemVariants}
-            className="mt-6 font-[family-name:var(--font-heading)] text-4xl md:text-5xl lg:text-[3.25rem] font-semibold text-foreground leading-[1.15] tracking-tight"
+            className="font-[family-name:var(--font-heading)] text-3xl sm:text-5xl lg:text-[3.25rem] font-semibold text-foreground leading-[1.2] tracking-normal"
           >
-            Helping Businesses Save Time Through{" "}
-            <span className="text-[#63595C] tracking-wide">AI Automations</span> And Modern
-            Websites
+            I Build{" "}
+            <span className="text-[#85858A]">AI Automations</span> &amp;{" "}
+            <span className="text-[#85858A]">Websites</span> That Save Business
+            Time.
           </motion.h1>
 
           {/* Subheadline */}
           <motion.p
             variants={itemVariants}
-            className="mt-5 text-muted text-base md:text-lg leading-relaxed max-w-lg"
+            className="mt-5 text-muted text-base md:text-lg leading-[1.7] max-w-xl"
           >
-            I build AI-powered workflows, automation systems, and business
-            websites that help companies reduce manual work, generate leads,
-            and improve efficiency.
+            Custom n8n workflows, smart AI agents, and fast modern websites
+            designed to cut manual work and help your business grow.
           </motion.p>
 
           {/* CTAs */}
           <motion.div
             variants={itemVariants}
-            className="mt-8 flex flex-col sm:flex-row gap-3"
+            className="mt-8 flex flex-col sm:flex-row gap-3.5"
           >
             <a
               href="#contact"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-medium text-white bg-[#39393A] rounded-xl hover:bg-[#4A4A4B] transition-all duration-300 shadow-lg shadow-black/20 hover:shadow-xl hover:shadow-black/25 hover:-translate-y-0.5"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-medium text-white bg-[#39393A] rounded-xl hover:bg-[#4A4A4B] border border-white/10 transition-colors duration-200"
             >
-              Book Free Consultation
+              Get in Touch
               <ArrowRight size={16} />
             </a>
             <a
               href="#projects"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-medium text-foreground bg-white/5 backdrop-blur-sm border border-border rounded-xl hover:border-primary/30 hover:bg-white/10 transition-all duration-300"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-medium text-foreground bg-white/[0.06] border border-border rounded-xl hover:border-white/25 hover:bg-white/[0.1] transition-colors duration-200"
             >
               View Projects
               <ChevronRight size={16} />
             </a>
           </motion.div>
-
-          {/* Trust text */}
-          <motion.p
-            variants={itemVariants}
-            className="mt-8 text-xs text-muted tracking-wide uppercase flex items-center gap-2"
-          >
-            <span className="w-8 h-px bg-primary/30" />
-            Helping Businesses Automate, Scale, And Save Time
-          </motion.p>
         </motion.div>
       </div>
     </section>

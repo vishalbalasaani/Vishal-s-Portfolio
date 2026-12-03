@@ -7,19 +7,32 @@ import Projects from "@/components/projects";
 import Certifications from "@/components/certifications";
 import Contact from "@/components/contact";
 import Footer from "@/components/footer";
+import SectionTransition from "@/components/section-transition";
 
 export default function Home() {
   return (
     <>
       <Navbar />
-      <main className="flex-1">
+      <main className="flex-1 overflow-x-clip">
         <Hero />
-        <About />
-        <Services />
-        <Projects />
-        <Skills />
-        <Certifications />
-        <Contact />
+        <SectionTransition>
+          <About />
+        </SectionTransition>
+        <SectionTransition>
+          <Services />
+        </SectionTransition>
+        <SectionTransition>
+          <Projects />
+        </SectionTransition>
+        <SectionTransition>
+          <Skills />
+        </SectionTransition>
+        <SectionTransition>
+          <Certifications />
+        </SectionTransition>
+        <SectionTransition>
+          <Contact />
+        </SectionTransition>
       </main>
       <Footer />
     </>

@@ -1,84 +1,82 @@
 "use client";
 
-import SectionHeading from "./section-heading";
 import AnimatedWrapper from "./animated-wrapper";
-import { Award, ExternalLink } from "lucide-react";
-import Image from "next/image";
+import { Award, ArrowUpRight } from "lucide-react";
 
 const certifications = [
   {
     title: "Deloitte Forage Certificate",
     issuer: "Deloitte via Forage",
     description:
-      "Professional certification demonstrating technology consulting and analytics skills.",
-    image: "", // Empty string uses the sleek default Award icon
+      "Technology consulting and analytics simulation covering software architecture and client problem-solving.",
     link: "/Deloitte_Certification.pdf",
   },
   {
     title: "Scientific Computing with Python",
     issuer: "freeCodeCamp",
     description:
-      "Developer Certification representing approximately 300 hours of coursework and building Python projects.",
-    image: "",
+      "300-hour developer certification focused on Python algorithms, data structures, and computational projects.",
     link: "https://freecodecamp.org/certification/fcc960a3290-b734-459b-9e9a-6e70e432ef3d/scientific-computing-with-python-v7",
-  }
+  },
 ];
 
 export default function Certifications() {
   return (
-    <section id="certifications" className="py-20 md:py-28 relative">
+    <section
+      id="certifications"
+      className="py-8 md:py-11 bg-background"
+    >
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
-        <SectionHeading
-          label="Certifications"
-          title="Professional Credentials"
-          description="Industry-recognized certifications validating expertise in technology and consulting."
-        />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+          {/* Left Column */}
+          <AnimatedWrapper className="lg:col-span-5">
+            <span className="inline-block text-xs font-medium tracking-[0.2em] uppercase text-muted mb-2.5">
+              Certifications
+            </span>
+            <h2 className="font-[family-name:var(--font-heading)] text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground leading-tight tracking-tight">
+              Credentials
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-muted leading-relaxed max-w-sm">
+              Verified training in software engineering, analytics, and Python.
+            </p>
+          </AnimatedWrapper>
 
-        <div className="grid lg:grid-cols-2 gap-4 sm:gap-6 mt-16">
-          {certifications.map((cert, i) => (
-            <AnimatedWrapper key={cert.title} delay={i * 0.1}>
-              <div className="group bg-card hover:bg-white/[0.02] border border-border hover:border-white/10 rounded-2xl p-3 sm:p-4 transition-all duration-300 flex items-center gap-4 sm:gap-5 h-full">
-                {/* Small Image */}
-                <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 bg-accent border border-white/5 flex items-center justify-center">
-                  {cert.image ? (
-                    <>
-                      <Image
-                        src={cert.image}
-                        alt={cert.title}
-                        fill
-                        className="object-cover group-hover:scale-110 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-300" />
-                    </>
-                  ) : (
-                    <Award className="w-6 h-6 text-muted" />
-                  )}
-                </div>
+          {/* Right Column — Clean Cardless Credential Rows */}
+          <AnimatedWrapper delay={0.08} className="lg:col-span-7">
+            <div className="divide-y divide-border/70 border-y border-border/70">
+              {certifications.map((cert) => (
+                <a
+                  key={cert.title}
+                  href={cert.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group py-5 sm:py-6 flex items-start justify-between gap-4 transition-colors duration-200"
+                >
+                  <div className="flex items-start gap-4 min-w-0 flex-1">
+                    <div className="w-10 h-10 rounded-xl shrink-0 bg-white/5 flex items-center justify-center text-muted group-hover:bg-[#39393A] group-hover:text-white transition-colors mt-0.5">
+                      <Award className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-muted">
+                        {cert.issuer}
+                      </p>
+                      <h3 className="font-[family-name:var(--font-heading)] text-base sm:text-lg font-semibold text-foreground group-hover:text-white transition-colors mt-0.5">
+                        {cert.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-muted leading-relaxed mt-1.5">
+                        {cert.description}
+                      </p>
+                    </div>
+                  </div>
 
-                {/* Content */}
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-[family-name:var(--font-heading)] text-sm sm:text-base font-semibold text-foreground mb-1 truncate">
-                    {cert.title}
-                  </h3>
-                  <p className="text-[10px] sm:text-[11px] font-semibold text-primary uppercase tracking-wider mb-2">
-                    {cert.issuer}
-                  </p>
-                  <p className="text-xs sm:text-sm text-muted line-clamp-2 leading-relaxed mb-2 sm:mb-3">
-                    {cert.description}
-                  </p>
-
-                  <a
-                    href={cert.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[11px] sm:text-xs font-medium text-foreground hover:text-white transition-colors inline-flex items-center gap-1.5"
-                  >
-                    <ExternalLink size={12} /> View Credential
-                  </a>
-                </div>
-              </div>
-            </AnimatedWrapper>
-          ))}
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-muted group-hover:text-white transition-colors shrink-0 pt-1">
+                    <span className="hidden sm:inline">View</span>
+                    <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  </span>
+                </a>
+              ))}
+            </div>
+          </AnimatedWrapper>
         </div>
       </div>
     </section>

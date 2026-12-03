@@ -16,195 +16,175 @@ const navLinks = [
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState("");
-  const [showFullName, setShowFullName] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
-    
+    const handleScroll = () => setScrolled(window.scrollY > 24);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
+        for (const entry of entries) {
           if (entry.isIntersecting) {
             setActiveSection(entry.target.id);
           }
-        });
+        }
       },
-      { rootMargin: "-20% 0px -40% 0px" }
+      { rootMargin: "-25% 0px -45% 0px" }
     );
 
     document.querySelectorAll("section[id]").forEach((section) => {
       observer.observe(section);
     });
-    
-    const interval = setInterval(() => {
-      setShowFullName(prev => !prev);
-    }, 2500);
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
       observer.disconnect();
-      clearInterval(interval);
     };
   }, []);
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
-    setIsOpen(false); // Close the menu immediately
-    
+    setIsOpen(false);
+
     if (href.startsWith("#")) {
       const sectionId = href.substring(1);
       setActiveSection(sectionId);
-      
-      // Wait a tiny bit for the mobile menu closing animation to begin 
-      // before hijacking the scroll thread, which fixes iOS Safari glitches.
+
       setTimeout(() => {
         const element = document.getElementById(sectionId);
         if (element) {
-          // Calculate exact position minus the 80px fixed navbar
-          const y = element.getBoundingClientRect().top + window.scrollY - 80;
-          window.scrollTo({ top: y, behavior: "smooth" });
+          const y = element.getBoundingClientRect().top + window.scrollY - 68;
+          window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
         }
-      }, 100);
+      }, 60);
     }
   };
 
   return (
-    <header
-      id="navbar"
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isOpen ? "bg-background shadow-md" : scrolled ? "glass shadow-sm" : "bg-transparent"
-      }`}
-    >
-      <nav className="mx-auto max-w-6xl px-6 lg:px-8">
-        <div className="flex h-16 md:h-18 items-center justify-between">
-          {/* Logo */}
+    <header className="fixed top-2.5 sm:top-3.5 left-0 right-0 z-50 px-4 sm:px-6 pointer-events-none">
+      <nav
+        aria-label="Primary navigation"
+        className={`pointer-events-auto mx-auto max-w-4xl rounded-full transition-all duration-300 backdrop-blur-xl ${
+          scrolled || isOpen
+            ? "bg-[#111114]/82 border border-white/[0.12] shadow-[0_10px_32px_rgba(0,0,0,0.55)]"
+            : "bg-[#121215]/62 border border-white/[0.08] shadow-[0_6px_24px_rgba(0,0,0,0.35)]"
+        }`}
+      >
+        <div className="flex h-11 sm:h-12 items-center justify-between px-3.5 sm:px-4">
+          {/* Brand Monogram */}
           <a
             href="#home"
             onClick={(e) => handleLinkClick(e, "#home")}
-            className="relative flex items-center gap-2 group w-[160px] md:w-[200px] justify-start"
+            className="flex items-center gap-2 pl-1 text-foreground hover:text-white transition-colors shrink-0"
+            aria-label="Vishal Balasaani home"
           >
-            <motion.div 
-              className="flex items-center transition-transform duration-300 group-hover:scale-105"
-            >
-              <AnimatePresence mode="wait">
-                {showFullName ? (
-                  <motion.div
-                    key="full"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.2 }}
-                    className="relative flex flex-col items-start justify-center"
-                  >
-                    <span className="text-foreground font-[family-name:var(--font-heading)] text-xs md:text-sm font-bold tracking-widest whitespace-nowrap">
-                      VISHAL BALASAANI
-                    </span>
-                    <motion.div
-                      initial={{ scaleX: 0, opacity: 0 }}
-                      animate={{ scaleX: 1, opacity: 1 }}
-                      exit={{ scaleX: 0, opacity: 0 }}
-                      transition={{ duration: 0.6, delay: 0.1, ease: "easeInOut" }}
-                      style={{ originX: 0 }}
-                      className="absolute -bottom-1.5 left-0 right-0 h-[1px] bg-gradient-to-r from-primary via-primary to-transparent"
-                    />
-                  </motion.div>
-                ) : (
-                  <motion.span
-                    key="short"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.2 }}
-                    className="text-foreground font-[family-name:var(--font-heading)] text-lg md:text-xl font-bold tracking-wide"
-                  >
-                    VB
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </motion.div>
+            <span className="font-[family-name:var(--font-heading)] text-sm sm:text-[15px] font-semibold tracking-wider">
+              VB
+            </span>
           </a>
 
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={(e) => handleLinkClick(e, link.href)}
-                className={`relative px-4 py-2 text-sm font-medium transition-colors duration-200 group ${
-                  activeSection === link.href.substring(1) ? "text-foreground" : "text-muted hover:text-foreground"
-                }`}
-              >
-                {link.label}
-                {/* Animated Underline */}
-                <span 
-                  className={`absolute left-4 right-4 bottom-1.5 h-[2px] bg-[#39393A] transition-transform duration-300 origin-center rounded-full ${
-                    activeSection === link.href.substring(1) ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-                  }`} 
-                />
-              </a>
-            ))}
+          {/* Desktop Links */}
+          <div className="hidden md:flex items-center gap-0.5">
+            {navLinks.map((link) => {
+              const isActive = activeSection === link.href.substring(1);
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={(e) => handleLinkClick(e, link.href)}
+                  className={`relative px-3 py-1.5 text-[13px] font-medium rounded-full transition-colors duration-200 ${
+                    isActive
+                      ? "text-foreground"
+                      : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      transition={{ type: "spring", stiffness: 360, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-white/[0.09] border border-white/[0.06]"
+                    />
+                  )}
+                  <span className="relative z-10">{link.label}</span>
+                </a>
+              );
+            })}
           </div>
 
-          {/* CTA */}
+          {/* Compact CTA */}
           <a
             href="#contact"
-            className="hidden md:inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium text-white bg-[#39393A] rounded-lg hover:bg-[#4A4A4B] transition-colors duration-200"
+            onClick={(e) => handleLinkClick(e, "#contact")}
+            className="hidden md:inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-medium text-white bg-white/[0.09] hover:bg-[#39393A] border border-white/10 rounded-full transition-colors duration-200 shrink-0"
           >
             Let&apos;s Talk
           </a>
 
-          {/* Mobile toggle */}
+          {/* Mobile Toggle */}
           <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 text-foreground hover:text-primary transition-colors"
+            type="button"
+            onClick={() => setIsOpen((prev) => !prev)}
+            className="md:hidden w-8 h-8 rounded-full flex items-center justify-center text-foreground hover:bg-white/[0.08] transition-colors cursor-pointer"
             aria-label="Toggle menu"
+            aria-expanded={isOpen}
           >
-            {isOpen ? <X size={22} /> : <Menu size={22} />}
+            {isOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
       </nav>
 
-      {/* Mobile Menu */}
+      {/* Mobile Vertical Glass Drawer */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="md:hidden overflow-hidden bg-background border-t border-border/50 shadow-2xl"
+            initial={{ opacity: 0, y: -16, scaleY: 0.92 }}
+            animate={{ opacity: 1, y: 0, scaleY: 1 }}
+            exit={{ opacity: 0, y: -10, scaleY: 0.94 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: "top center" }}
+            className="pointer-events-auto md:hidden mx-auto max-w-4xl mt-2 rounded-2xl bg-[#111114]/92 backdrop-blur-xl border border-white/[0.1] shadow-2xl overflow-hidden"
           >
-            <div className="px-6 py-4 space-y-1">
-              {navLinks.map((link, i) => (
+            <div className="p-3 flex flex-col space-y-1">
+              {navLinks.map((link, i) => {
+                const isActive = activeSection === link.href.substring(1);
+                return (
                   <motion.a
                     key={link.href}
                     href={link.href}
                     onClick={(e) => handleLinkClick(e, link.href)}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.05 }}
-                    className={`relative block px-3 py-2.5 text-sm font-medium transition-colors group w-max ${
-                      activeSection === link.href.substring(1) ? "text-foreground" : "text-muted hover:text-foreground"
+                    initial={{ opacity: 0, y: -12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.24,
+                      delay: 0.04 + i * 0.045,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className={`w-full px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                      isActive
+                        ? "bg-white/[0.09] text-foreground"
+                        : "text-muted hover:text-foreground hover:bg-white/[0.04]"
                     }`}
                   >
                     {link.label}
-                    <span 
-                      className={`absolute left-3 right-3 bottom-1.5 h-[2px] bg-[#39393A] transition-transform duration-300 origin-left rounded-full ${
-                        activeSection === link.href.substring(1) ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-                      }`} 
-                    />
                   </motion.a>
-              ))}
-              <a
+                );
+              })}
+              <motion.a
                 href="#contact"
                 onClick={(e) => handleLinkClick(e, "#contact")}
-                className="block mt-3 text-center px-5 py-2.5 text-sm font-medium text-white bg-[#39393A] rounded-lg hover:bg-[#4A4A4B] transition-colors"
+                initial={{ opacity: 0, y: -12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.24,
+                  delay: 0.04 + navLinks.length * 0.045,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="w-full mt-2 flex items-center justify-center py-2.5 text-sm font-medium text-white bg-[#39393A] hover:bg-[#4A4A4B] border border-white/10 rounded-xl transition-colors"
               >
                 Let&apos;s Talk
-              </a>
+              </motion.a>
             </div>
           </motion.div>
         )}

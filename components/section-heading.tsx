@@ -13,29 +13,29 @@ export default function SectionHeading({
   label,
   title,
   description,
-  align = "center",
+  align = "left",
 }: SectionHeadingProps) {
   return (
     <div
-      className={`mb-12 md:mb-16 ${
-        align === "center" ? "text-center mx-auto max-w-2xl" : "max-w-xl"
+      className={`mb-5 md:mb-6 ${
+        align === "center" ? "text-center mx-auto max-w-2xl" : "max-w-2xl"
       }`}
     >
       {label && (
         <AnimatedWrapper>
-          <span className="inline-block text-sm font-medium tracking-wider uppercase text-primary mb-3">
+          <span className="inline-block text-xs font-medium tracking-[0.2em] uppercase text-muted mb-2.5">
             {label}
           </span>
         </AnimatedWrapper>
       )}
-      <AnimatedWrapper delay={0.1}>
-        <h2 className="font-[family-name:var(--font-heading)] text-3xl md:text-4xl lg:text-[2.75rem] font-semibold text-foreground leading-tight tracking-tight">
+      <AnimatedWrapper delay={0.08}>
+        <h2 className="font-[family-name:var(--font-heading)] text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground leading-tight tracking-tight">
           {title}
         </h2>
       </AnimatedWrapper>
       {description && (
-        <AnimatedWrapper delay={0.2}>
-          <p className="mt-4 text-muted text-base md:text-lg leading-relaxed">
+        <AnimatedWrapper delay={0.14}>
+          <p className="mt-3 text-muted text-sm sm:text-base leading-relaxed">
             {description}
           </p>
         </AnimatedWrapper>

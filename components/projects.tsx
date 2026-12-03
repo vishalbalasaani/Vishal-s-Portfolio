@@ -1,160 +1,500 @@
 "use client";
 
-import SectionHeading from "./section-heading";
-import AnimatedWrapper from "./animated-wrapper";
-import { motion } from "framer-motion";
-import { ExternalLink } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import LazyVideo from "./lazy-video";
 
-const GithubIcon = ({ size = 14 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
-    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-  </svg>
-);
-
-type Project = {
+export type Project = {
+  id: string;
   title: string;
+  category: string;
   description: string;
-  techStack?: string;
-  image: string;
-  github: string;
-  demo?: string;
+  desktopImages: string[];
+  mobileImages: string[];
+  demo: string;
 };
 
-const automationProjects: Project[] = [
+const projects: Project[] = [
   {
-    title: "AI Lead Gen & Qualification",
-    description: "Automated lead qualification system that scores prospects and notifies sales teams in real time.",
-    techStack: "n8n • OpenRouter • Sheets • Telegram • Gmail",
-    image: "/projects/lead.png",
-    github: "https://github.com/vishalbalasaani/AI-Lead-Generation-Qualification-Automation.git",
+    id: "01",
+    title: "MYSA CAFÉ",
+    category: "Hospitality",
+    description:
+      "Specialty coffee brand website with menu discovery and responsive ordering.",
+    desktopImages: ["/projects/mysa-desktop.png"],
+    mobileImages: ["/projects/mysa-mobile.png"],
+    demo: "https://mysa-cafe.vercel.app/",
   },
   {
-    title: "AI ATS Resume Screening",
-    description: "Matches resumes with job descriptions, generating ATS scores and identifying skill gaps automatically.",
-    techStack: "n8n • OpenRouter • Sheets • PDF Processing • Gmail",
-    image: "/projects/ats.png",
-    github: "https://github.com/vishalbalasaani/AI-ATS-Resume-Screeening-Automation.git",
+    id: "02",
+    title: "Crescent Developments",
+    category: "Luxury Real Estate",
+    description:
+      "Residential community platform built for property tours and client inquiries.",
+    desktopImages: ["/projects/realestate-desktop.png"],
+    mobileImages: ["/projects/realestate-mobile.png"],
+    demo: "https://real-estate-psi-amber.vercel.app/",
   },
   {
-    title: "AI Telegram Productivity Assistant",
-    description: "Tracks tasks and analyzes productivity directly in Telegram, delivering personalized efficiency insights.",
-    techStack: "Telegram API • n8n • AI Models • Sheets",
-    image: "/projects/telegram.png",
-    github: "https://github.com/vishalbalasaani/AI-Telegram-Productivity-Assistant.git",
-  }
+    id: "03",
+    title: "Nutri Kitchen",
+    category: "Food & Nutrition",
+    description:
+      "Handcrafted oat bowl kitchen with daily fresh menu and meal subscriptions.",
+    desktopImages: [
+      "/projects/nutri-desktop.png",
+      "/projects/nutri-menu-desktop.png",
+    ],
+    mobileImages: [
+      "/projects/nutri-mobile.png",
+      "/projects/nutri-menu-mobile.png",
+    ],
+    demo: "https://nutri-kitchen.vercel.app/",
+  },
 ];
 
-const websiteProjects: Project[] = [
-  {
-    title: "Crave House – Cloud Kitchen",
-    description: "Modern cloud kitchen website allowing customers to browse desserts and place seamless WhatsApp orders.",
-    techStack: "HTML • CSS • JS • WhatsApp API",
-    image: "/projects/crave.png",
-    github: "https://github.com/vishalbalasaani/CraveHouse.Kitchen.git",
-    demo: "https://crave-house-kitchen.vercel.app/",
-  }
+const AUTO_ADVANCE_MS = 3000;
+const SCREEN_SLIDE_MS = 2000;
+const CAROUSEL_SPRING = {
+  type: "spring" as const,
+  stiffness: 210,
+  damping: 26,
+  mass: 0.95,
+};
 
-];
+function DeviceStageTile({
+  project,
+  isCenter,
+  onSelect,
+}: {
+  project: Project;
+  isCenter: boolean;
+  onSelect?: () => void;
+}) {
+  const [screenSlide, setScreenSlide] = useState(0);
+  const slideCount = project.desktopImages.length;
 
-const ProjectCard = ({ project }: { project: Project }) => (
-  <motion.div
-    whileHover={{ y: -3 }}
-    transition={{ duration: 0.2, ease: "easeOut" }}
-    className="group bg-card hover:bg-white/[0.02] border border-border hover:border-white/10 rounded-2xl p-5 sm:p-6 transition-all duration-300 flex flex-col h-full shadow-lg"
-  >
-    {/* Content Body */}
-    <div className="flex-1 flex flex-col">
-      <h4 className="text-base sm:text-lg font-bold text-foreground mb-1.5 tracking-tight">
-        {project.title}
-      </h4>
-      <p className="text-xs sm:text-sm text-muted line-clamp-3 mb-3 leading-relaxed">
-        {project.description}
-      </p>
+  useEffect(() => {
+    if (slideCount <= 1) return;
+    const timer = setInterval(() => {
+      setScreenSlide((prev) => (prev + 1) % slideCount);
+    }, SCREEN_SLIDE_MS);
+    return () => clearInterval(timer);
+  }, [slideCount]);
 
-      {project.techStack && (
-        <div className="mb-4">
-          <p className="text-[10px] font-semibold tracking-wider uppercase text-primary/70 mb-0.5">Tech Stack</p>
-          <p className="text-xs text-muted/90 font-medium font-[family-name:var(--font-geist-mono)]">
-            {project.techStack}
-          </p>
-        </div>
+  const activeDesktopSlide = screenSlide % project.desktopImages.length;
+  const activeMobileSlide = screenSlide % project.mobileImages.length;
+
+  const inner = (
+    <div className="relative h-full w-full rounded-xl sm:rounded-2xl bg-gradient-to-b from-[#17171A] to-[#111114] border border-white/[0.08] px-4 py-5 sm:px-6 sm:py-6 md:px-7 md:py-7 shadow-[0_26px_70px_rgba(0,0,0,0.85)] overflow-hidden">
+      {/* Top hairline highlight */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
+      />
+
+      {/* Small Bare Arrow Icon inside Active Carousel Card (no fill) */}
+      {isCenter && (
+        <span
+          aria-hidden="true"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 text-[#A1A1AA] group-hover/tile:text-white transition-colors duration-200"
+        >
+          <ArrowUpRight className="w-4 h-4 sm:w-[18px] sm:h-[18px] transition-transform duration-200 group-hover/tile:translate-x-0.5 group-hover/tile:-translate-y-0.5" />
+        </span>
       )}
 
-      {/* Footer Links */}
-      <div className="mt-auto flex items-center gap-4 pt-3 border-t border-white/5">
-        {project.demo && project.demo !== "#" && (
-          <a
-            href={project.demo}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs font-semibold text-muted hover:text-foreground transition-colors inline-flex items-center gap-1.5"
-          >
-            <ExternalLink size={14} /> Live Demo
-          </a>
-        )}
-        <a
-          href={project.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-xs font-semibold text-muted hover:text-foreground transition-colors inline-flex items-center gap-1.5"
-        >
-          <GithubIcon size={14} /> GitHub
-        </a>
-      </div>
-    </div>
-  </motion.div>
-);
-
-export default function Projects() {
-  return (
-    <section id="projects" className="py-20 md:py-28 bg-background relative overflow-hidden">
-      {/* Background glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-primary/[0.03] blur-[120px] rounded-full pointer-events-none" />
-
-      <div className="mx-auto max-w-6xl px-6 lg:px-8 relative z-10">
-        <SectionHeading
-          label="Projects"
-          title="Recent Work & Case Studies"
-          description="Real solutions built for real business problems."
+      {/* Compact Laptop + Overlapping Mobile Phone Composition */}
+      <div className="relative mx-auto w-full max-w-[350px] pb-3 sm:pb-4 pr-3 sm:pr-5">
+        {/* Ground shadow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-6 bottom-0 h-4 rounded-full bg-black/90 blur-md"
         />
 
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 mt-16">
-          {/* Column 1: Automations */}
-          <div>
-            <AnimatedWrapper delay={0.1} className="mb-8">
-              <h3 className="text-xl font-bold font-[family-name:var(--font-heading)] text-foreground flex items-center gap-3">
-                <span className="w-8 h-px bg-primary/50 block" />
-                Automations & AI Agents
-              </h3>
-            </AnimatedWrapper>
+        {/* Aluminum Laptop */}
+        <div className="relative">
+          <div className="rounded-t-[9px] sm:rounded-t-[11px] bg-gradient-to-b from-[#3A3A3F] via-[#222226] to-[#161619] p-[1.5px] sm:p-[2px]">
+            <div className="relative rounded-t-[7px] sm:rounded-t-[9px] bg-[#08080A] pt-1.5 px-1.5 pb-1">
+              <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-20 w-8 sm:w-10 h-[4px] sm:h-[6px] bg-[#08080A] rounded-b-[4px] flex items-center justify-center">
+                <span className="w-1 h-1 rounded-full bg-[#27272A]" />
+              </div>
 
-            <div className="space-y-4">
-              {automationProjects.map((project, i) => (
-                <AnimatedWrapper key={project.title} delay={0.2 + i * 0.1}>
-                  <ProjectCard project={project} />
-                </AnimatedWrapper>
-              ))}
+              <div className="relative aspect-[16/10] w-full rounded-[4px] sm:rounded-[5px] overflow-hidden ring-1 ring-white/10 bg-[#0A0A0A]">
+                {project.desktopImages.map((src, idx) => (
+                  <Image
+                    key={src}
+                    src={src}
+                    alt={`${project.title} desktop view ${idx + 1}`}
+                    fill
+                    sizes="(max-width: 640px) 76vw, 360px"
+                    quality={95}
+                    priority={isCenter && idx === 0}
+                    className={`object-cover object-top transition-opacity duration-700 ease-in-out ${
+                      idx === activeDesktopSlide ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+                ))}
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.015] to-white/[0.04]" />
+              </div>
             </div>
           </div>
 
-          {/* Column 2: Websites */}
-          <div>
-            <AnimatedWrapper delay={0.3} className="mb-8">
-              <h3 className="text-xl font-bold font-[family-name:var(--font-heading)] text-foreground flex items-center gap-3">
-                <span className="w-8 h-px bg-primary/50 block" />
-                Websites
-              </h3>
-            </AnimatedWrapper>
-
-            <div className="space-y-4">
-              {websiteProjects.map((project, i) => (
-                <AnimatedWrapper key={project.title} delay={0.4 + i * 0.1}>
-                  <ProjectCard project={project} />
-                </AnimatedWrapper>
-              ))}
+          {/* Unibody Base */}
+          <div className="relative w-[104%] -ml-[2%]">
+            <div className="h-[1px] w-full bg-gradient-to-r from-[#3F3F46] via-[#D4D4D8]/55 to-[#3F3F46]" />
+            <div className="h-1.5 sm:h-2 rounded-b-md bg-gradient-to-b from-[#343438] via-[#1E1E22] to-[#111114] shadow-[0_8px_20px_rgba(0,0,0,0.9)] flex justify-center">
+              <div className="w-8 sm:w-12 h-0.5 rounded-b bg-[#0A0A0C]" />
             </div>
           </div>
+        </div>
+
+        {/* Overlapping Mobile Phone */}
+        <div className="absolute right-0 bottom-0 w-[54px] sm:w-[70px] md:w-[78px] aspect-[9/19.2] z-20">
+          <div className="w-full h-full rounded-[11px] sm:rounded-[14px] bg-gradient-to-br from-[#71717A] via-[#3F3F46] to-[#18181B] p-[1.5px] shadow-[-6px_12px_28px_rgba(0,0,0,0.95)] ring-1 ring-white/15">
+            <div className="relative w-full h-full rounded-[9.5px] sm:rounded-[12px] bg-[#08080A] p-[1.5px] overflow-hidden">
+              <div className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 z-20 w-4 sm:w-5 h-[3.5px] sm:h-[4px] rounded-full bg-black ring-1 ring-white/10" />
+              <div className="relative w-full h-full rounded-[8px] sm:rounded-[10px] overflow-hidden bg-[#0A0A0A]">
+                {project.mobileImages.map((src, idx) => (
+                  <Image
+                    key={src}
+                    src={src}
+                    alt={`${project.title} mobile view ${idx + 1}`}
+                    fill
+                    sizes="90px"
+                    quality={95}
+                    priority={isCenter && idx === 0}
+                    className={`object-cover object-top transition-opacity duration-700 ease-in-out ${
+                      idx === activeMobileSlide ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+                ))}
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.02] to-white/[0.06]" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  if (isCenter) {
+    return (
+      <a
+        href={project.demo}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`View ${project.title} live website`}
+        className="group/tile block h-full w-full focus:outline-none"
+      >
+        {inner}
+      </a>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-label={`Select ${project.title}`}
+      className="group/tile block h-full w-full text-left cursor-pointer focus:outline-none"
+    >
+      {inner}
+    </button>
+  );
+}
+
+export default function Projects() {
+  const [cursor, setCursor] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [isPaused, setIsPaused] = useState(false);
+
+  const total = projects.length;
+  const activeIndex = ((cursor % total) + total) % total;
+  const activeProject = projects[activeIndex];
+  const hasMultiple = total > 1;
+
+  const paginate = useCallback(
+    (dir: number) => {
+      if (!hasMultiple) return;
+      setDirection(dir >= 0 ? 1 : -1);
+      setCursor((prev) => prev + dir);
+    },
+    [hasMultiple]
+  );
+
+  useEffect(() => {
+    if (!hasMultiple || isPaused) return;
+    const timer = setInterval(() => {
+      paginate(1);
+    }, AUTO_ADVANCE_MS);
+    return () => clearInterval(timer);
+  }, [hasMultiple, isPaused, paginate, cursor]);
+
+  const formatNum = (n: number) => String(n).padStart(2, "0");
+  const visibleOffsets = hasMultiple ? [-1, 0, 1] : [0];
+
+  const getProjectForSlot = (slot: number) => {
+    const idx = ((slot % total) + total) % total;
+    return projects[idx];
+  };
+
+  return (
+    <section
+      id="projects"
+      className="relative overflow-hidden py-8 md:py-11 bg-background"
+    >
+      {/* ===== 4K DARK GEOMETRIC GRID VIDEO BACKGROUND (NO BLUR) ===== */}
+      <div className="absolute inset-0 z-0 pointer-events-none select-none">
+        <LazyVideo
+          src="/projects-bg.mp4"
+          className="w-full h-full object-cover object-center mix-blend-lighten opacity-50"
+        />
+
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 45%, rgba(10,10,10,0.18) 0%, rgba(10,10,10,0.88) 100%)",
+          }}
+        />
+
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(180deg, #0A0A0A 0%, transparent 16%, transparent 84%, #0A0A0A 100%)",
+          }}
+        />
+      </div>
+
+      <div
+        className="relative z-10"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        onTouchStart={() => setIsPaused(true)}
+        onTouchEnd={() => setIsPaused(false)}
+      >
+        {/* Centered Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="mx-auto max-w-4xl px-6 text-center mb-5 md:mb-7"
+        >
+          <span className="inline-block text-xs font-medium tracking-[0.22em] uppercase text-[#8E8E93] mb-1.5">
+            Projects
+          </span>
+          <h2 className="font-[family-name:var(--font-heading)] text-2xl sm:text-3xl md:text-[38px] font-semibold text-foreground leading-tight tracking-tight">
+            Featured Work
+          </h2>
+        </motion.div>
+
+        {/* Curved Concave 3-Panel Perspective Carousel */}
+        <div
+          className="relative mx-auto max-w-[1260px] overflow-hidden px-4 sm:px-6"
+          style={{ perspective: "920px" }}
+        >
+          {/* Left & Right Dark Horizon Vignettes */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-28 md:w-40 z-30 bg-gradient-to-r from-[#0A0A0A] via-[#0A0A0A]/75 to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-28 md:w-40 z-30 bg-gradient-to-l from-[#0A0A0A] via-[#0A0A0A]/75 to-transparent"
+          />
+
+          {/* Cylindrical Concave Top & Bottom Arc Mask (matches reference cinema curve) */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1200 28"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute top-0 left-0 right-0 w-full h-4 sm:h-6 z-30 hidden sm:block"
+          >
+            <path d="M0,0 L1200,0 L1200,2 Q600,28 0,2 Z" fill="#0A0A0A" />
+          </svg>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1200 28"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute bottom-0 left-0 right-0 w-full h-4 sm:h-6 z-30 hidden sm:block"
+          >
+            <path d="M0,28 L1200,28 L1200,26 Q600,0 0,26 Z" fill="#0A0A0A" />
+          </svg>
+
+          {/* Curved Carousel Track */}
+          <motion.div
+            style={{ touchAction: "pan-y", transformStyle: "preserve-3d" }}
+            drag={hasMultiple ? "x" : false}
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.14}
+            onDragEnd={(_, info) => {
+              if (!hasMultiple) return;
+              if (info.offset.x < -45 || info.velocity.x < -280) paginate(1);
+              else if (info.offset.x > 45 || info.velocity.x > 280) paginate(-1);
+            }}
+            className="relative h-[250px] sm:h-[310px] md:h-[345px] flex items-center justify-center"
+          >
+            <AnimatePresence initial={false} custom={direction}>
+              {visibleOffsets.map((offset) => {
+                const slot = cursor + offset;
+                const item = getProjectForSlot(slot);
+                const isCenter = offset === 0;
+
+                // Concave cylinder transform: side cards curve gently toward viewer
+                const targetX =
+                  offset === 0 ? "0%" : offset < 0 ? "-103%" : "103%";
+                const targetRotateY =
+                  offset === 0 ? 0 : offset < 0 ? 22 : -22;
+                const targetZ = isCenter ? -24 : 18;
+                const targetScale = isCenter ? 0.96 : 0.93;
+                const targetOpacity = isCenter ? 1 : 0.42;
+
+                return (
+                  <motion.div
+                    key={slot}
+                    custom={direction}
+                    variants={{
+                      enter: (dir: number) => ({
+                        x: dir >= 0 ? "185%" : "-185%",
+                        z: 45,
+                        scale: 0.9,
+                        opacity: 0,
+                        rotateY: dir >= 0 ? -32 : 32,
+                      }),
+                      exit: (dir: number) => ({
+                        x: dir >= 0 ? "-185%" : "185%",
+                        z: 45,
+                        scale: 0.9,
+                        opacity: 0,
+                        rotateY: dir >= 0 ? 32 : -32,
+                      }),
+                    }}
+                    initial="enter"
+                    animate={{
+                      x: targetX,
+                      z: targetZ,
+                      scale: targetScale,
+                      opacity: targetOpacity,
+                      rotateY: targetRotateY,
+                      zIndex: isCenter ? 20 : 10,
+                    }}
+                    exit="exit"
+                    transition={CAROUSEL_SPRING}
+                    className="absolute w-[76vw] max-w-[310px] sm:max-w-[395px] md:max-w-[445px]"
+                    style={{ transformStyle: "preserve-3d" }}
+                  >
+                    <DeviceStageTile
+                      project={item}
+                      isCenter={isCenter}
+                      onSelect={isCenter ? undefined : () => paginate(offset)}
+                    />
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+          </motion.div>
+        </div>
+
+        {/* Simple Minimal Caption & Symmetric Controls Below Carousel */}
+        <div className="mx-auto max-w-2xl px-6 mt-4 md:mt-5">
+          <div className="flex items-center justify-between gap-4 sm:gap-8">
+            <button
+              type="button"
+              onClick={() => paginate(-1)}
+              disabled={!hasMultiple}
+              aria-label="Previous project"
+              className="hidden sm:flex w-10 h-10 rounded-full border border-border/80 bg-white/[0.03] items-center justify-center text-muted hover:text-foreground hover:border-[#85858A] hover:bg-white/[0.06] active:scale-95 transition-all disabled:opacity-30 cursor-pointer shrink-0"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+
+            <div className="flex-1 min-w-0 text-center">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeProject.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -5 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#85858A] mb-1">
+                    <span className="tabular-nums">
+                      {formatNum(activeIndex + 1)} / {formatNum(total)}
+                    </span>
+                    <span className="mx-1.5 text-muted/40">·</span>
+                    <span>{activeProject.category}</span>
+                  </p>
+
+                  <h3 className="font-[family-name:var(--font-heading)] text-xl sm:text-2xl font-semibold text-foreground tracking-tight">
+                    {activeProject.title}
+                  </h3>
+
+                  <p className="mt-1.5 mx-auto max-w-md text-xs sm:text-sm text-muted leading-relaxed">
+                    {activeProject.description}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => paginate(1)}
+              disabled={!hasMultiple}
+              aria-label="Next project"
+              className="hidden sm:flex w-10 h-10 rounded-full border border-border/80 bg-white/[0.03] items-center justify-center text-muted hover:text-foreground hover:border-[#85858A] hover:bg-white/[0.06] active:scale-95 transition-all disabled:opacity-30 cursor-pointer shrink-0"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Mobile Controls + Minimal Dots */}
+          {hasMultiple && (
+            <div className="mt-4 flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => paginate(-1)}
+                aria-label="Previous project"
+                className="sm:hidden w-9 h-9 rounded-full border border-border bg-white/[0.04] flex items-center justify-center text-foreground hover:bg-[#39393A] transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+
+              <div className="flex items-center gap-1.5">
+                {projects.map((p, idx) => {
+                  const isActive = idx === activeIndex;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        const diff = idx - activeIndex;
+                        if (diff !== 0) paginate(diff);
+                      }}
+                      aria-label={`Show ${p.title}`}
+                      className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                        isActive
+                          ? "w-6 bg-[#85858A]"
+                          : "w-1.5 bg-white/20 hover:bg-white/40"
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => paginate(1)}
+                aria-label="Next project"
+                className="sm:hidden w-9 h-9 rounded-full border border-border bg-white/[0.04] flex items-center justify-center text-foreground hover:bg-[#39393A] transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </section>

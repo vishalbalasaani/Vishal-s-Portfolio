@@ -26,7 +26,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 4.25rem;
 }
 
 body {
@@ -40,7 +40,8 @@ body {
 
 /* Global Professional Typography Spacing */
 h1, h2 {
-  letter-spacing: -0.02em;
+  letter-spacing: 0.005em;
+  word-spacing: 0.04em;
 }
 
 h3, h4, h5, h6 {
@@ -110,15 +111,27 @@ textarea:-webkit-autofill:active {
   border-radius: inherit;
 }
 
-@keyframes marquee {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-100%); }
+@keyframes marquee-left {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
-.animate-marquee {
-  animation: marquee 25s linear infinite;
+@keyframes marquee-right {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
 
-.group:hover .animate-marquee {
+.animate-marquee-left {
+  animation: marquee-left 35s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-right {
+  animation: marquee-right 38s linear infinite;
+  will-change: transform;
+}
+
+.marquee-row:hover .animate-marquee-left,
+.marquee-row:hover .animate-marquee-right {
   animation-play-state: paused;
 }
