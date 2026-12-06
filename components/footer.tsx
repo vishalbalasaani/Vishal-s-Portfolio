@@ -2,6 +2,7 @@
 
 import { ArrowUp } from "lucide-react";
 import { scrollToSection } from "@/lib/scroll";
+import BrandWordmark from "./brand-wordmark";
 
 const quickLinks = [
   { label: "Home", href: "#home" },
@@ -18,15 +19,8 @@ export default function Footer() {
         <div className="grid sm:grid-cols-2 gap-8 items-start">
           {/* Brand */}
           <div>
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-9 h-9 rounded-lg bg-white/5 border border-border flex items-center justify-center text-foreground">
-                <span className="font-[family-name:var(--font-heading)] text-sm font-semibold">
-                  VB
-                </span>
-              </div>
-              <span className="font-[family-name:var(--font-heading)] font-semibold text-lg">
-                Vishal Balasaani
-              </span>
+            <div className="mb-3">
+              <BrandWordmark size="footer" />
             </div>
             <p className="text-muted text-sm leading-relaxed max-w-xs">
               Helping businesses automate, scale, and save time through AI

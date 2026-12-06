@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { scrollToSection } from "@/lib/scroll";
+import BrandWordmark from "./brand-wordmark";
 
 const navLinks = [
   { label: "Home", href: "#home" },
@@ -70,16 +71,14 @@ export default function Navbar() {
         }`}
       >
         <div className="flex h-11 sm:h-12 items-center justify-between px-3.5 sm:px-4">
-          {/* Brand Monogram */}
+          {/* Brand Wordmark */}
           <a
             href="#home"
             onClick={(e) => handleLinkClick(e, "#home")}
-            className="flex items-center gap-2 pl-1 text-foreground hover:text-white transition-colors shrink-0"
+            className="flex items-center pl-1.5 pr-1 py-1 text-foreground hover:text-white transition-colors shrink-0"
             aria-label="Vishal Balasaani home"
           >
-            <span className="font-[family-name:var(--font-heading)] text-sm sm:text-[15px] font-semibold tracking-wider">
-              VB
-            </span>
+            <BrandWordmark size="nav" />
           </a>
 
           {/* Desktop Links */}
