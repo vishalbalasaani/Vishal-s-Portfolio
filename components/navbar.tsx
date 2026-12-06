@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
+import { scrollToSection } from "@/lib/scroll";
 
 const navLinks = [
   { label: "Home", href: "#home" },
@@ -53,11 +54,7 @@ export default function Navbar() {
       setActiveSection(sectionId);
 
       setTimeout(() => {
-        const element = document.getElementById(sectionId);
-        if (element) {
-          const y = element.getBoundingClientRect().top + window.scrollY - 68;
-          window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
-        }
+        scrollToSection(sectionId);
       }, 60);
     }
   };

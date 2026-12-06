@@ -1,8 +1,10 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import LazyVideo from "./lazy-video";
+import { scrollToSection } from "@/lib/scroll";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -25,13 +27,34 @@ const itemVariants = {
 };
 
 export default function Hero() {
+  const heroRef = useRef<HTMLElement | null>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 150,
+    damping: 26,
+    mass: 0.4,
+  });
+
+  const bgY = useTransform(smoothProgress, [0, 1], [0, 56]);
+  const contentY = useTransform(smoothProgress, [0, 1], [0, 32]);
+  const contentOpacity = useTransform(smoothProgress, [0, 0.72, 1], [1, 0.48, 0.1]);
+  const contentScale = useTransform(smoothProgress, [0, 1], [1, 0.96]);
+
   return (
     <section
+      ref={heroRef}
       id="home"
       className="relative min-h-[82svh] sm:min-h-[86svh] lg:min-h-[min(90vh,760px)] flex items-center overflow-hidden bg-background pt-20 pb-8 md:pt-22 md:pb-10"
     >
       {/* ===== 4K STUDIO PORTRAIT BACKGROUND VIDEO (NO BLUR, SEAMLESS DARK BLEND) ===== */}
-      <div className="absolute inset-0 z-0 pointer-events-none select-none flex items-center justify-center bg-background">
+      <motion.div
+        style={{ y: bgY }}
+        className="absolute inset-0 z-0 pointer-events-none select-none flex items-center justify-center bg-background"
+      >
         <div className="relative w-full h-full md:w-auto md:h-full md:max-w-full md:aspect-video">
           <LazyVideo
             src="/hero-studio.mp4?v=2"
@@ -72,10 +95,13 @@ export default function Hero() {
               "linear-gradient(180deg, rgba(10,10,10,0.45) 0%, transparent 16%, transparent 84%, #0A0A0A 100%)",
           }}
         />
-      </div>
+      </motion.div>
 
       {/* ===== CONTENT ===== */}
-      <div className="relative z-10 mx-auto max-w-6xl px-6 lg:px-8 w-full">
+      <motion.div
+        style={{ y: contentY, opacity: contentOpacity, scale: contentScale }}
+        className="relative z-10 mx-auto max-w-6xl px-6 lg:px-8 w-full"
+      >
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -118,6 +144,10 @@ export default function Hero() {
           >
             <a
               href="#contact"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection("contact");
+              }}
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-medium text-white bg-[#39393A] rounded-xl hover:bg-[#4A4A4B] border border-white/10 transition-colors duration-200"
             >
               Get in Touch
@@ -125,6 +155,10 @@ export default function Hero() {
             </a>
             <a
               href="#projects"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection("projects");
+              }}
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-medium text-foreground bg-white/[0.06] border border-border rounded-xl hover:border-white/25 hover:bg-white/[0.1] transition-colors duration-200"
             >
               View Projects
@@ -132,7 +166,7 @@ export default function Hero() {
             </a>
           </motion.div>
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 }

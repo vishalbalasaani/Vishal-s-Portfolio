@@ -30,7 +30,7 @@ export default function Home() {
         <SectionTransition>
           <Certifications />
         </SectionTransition>
-        <SectionTransition>
+        <SectionTransition disableExit>
           <Contact />
         </SectionTransition>
       </main>

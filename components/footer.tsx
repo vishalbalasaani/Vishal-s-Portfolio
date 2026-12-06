@@ -1,4 +1,7 @@
+"use client";
+
 import { ArrowUp } from "lucide-react";
+import { scrollToSection } from "@/lib/scroll";
 
 const quickLinks = [
   { label: "Home", href: "#home" },
@@ -41,6 +44,10 @@ export default function Footer() {
                 <li key={link.href}>
                   <a
                     href={link.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      scrollToSection(link.href.substring(1));
+                    }}
                     className="text-sm text-muted hover:text-foreground transition-colors"
                   >
                     {link.label}
@@ -58,6 +65,10 @@ export default function Footer() {
           </p>
           <a
             href="#home"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToSection("home");
+            }}
             className="w-9 h-9 rounded-lg bg-white/5 border border-border flex items-center justify-center hover:bg-[#39393A] text-muted hover:text-white transition-colors"
             aria-label="Back to top"
           >
