@@ -92,13 +92,14 @@ function DeviceStageTile({
       href={project.demo}
       target="_blank"
       rel="noopener noreferrer"
+      draggable={false}
       aria-label={`View ${project.title} live website`}
       onClick={(e) => {
         if (didDragRef.current) {
           e.preventDefault();
         }
       }}
-      className="group/tile block h-full w-full cursor-pointer focus:outline-none"
+      className="group/tile block h-full w-full cursor-pointer select-none focus:outline-none"
     >
       <div className="relative h-full w-full rounded-xl sm:rounded-2xl bg-gradient-to-b from-[#17171A] to-[#111114] border border-white/[0.08] px-4 py-5 sm:px-6 sm:py-6 md:px-7 md:py-7 shadow-[0_26px_70px_rgba(0,0,0,0.85)] overflow-hidden transition-colors duration-200 group-hover/tile:border-white/20">
         {/* Top hairline highlight */}
@@ -144,6 +145,7 @@ function DeviceStageTile({
                     fill
                     sizes="(max-width: 640px) 76vw, 360px"
                     quality={95}
+                    draggable={false}
                     priority={isCenter && idx === 0}
                     className={`object-cover object-top transition-opacity duration-700 ease-in-out ${
                       idx === activeDesktopSlide ? "opacity-100" : "opacity-0"
@@ -178,6 +180,7 @@ function DeviceStageTile({
                     fill
                     sizes="90px"
                     quality={95}
+                    draggable={false}
                     priority={isCenter && idx === 0}
                     className={`object-cover object-top transition-opacity duration-700 ease-in-out ${
                       idx === activeMobileSlide ? "opacity-100" : "opacity-0"
@@ -200,6 +203,7 @@ export default function Projects() {
   const [direction, setDirection] = useState(1);
   const [isPaused, setIsPaused] = useState(false);
   const didDragRef = useRef(false);
+  const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const total = projects.length;
   const activeIndex = ((cursor % total) + total) % total;
@@ -317,21 +321,26 @@ export default function Projects() {
           </svg>
 
           {/* Curved Carousel Track */}
-          <motion.div
+          <div
             style={{ touchAction: "pan-y", transformStyle: "preserve-3d" }}
-            drag={hasMultiple ? "x" : false}
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.14}
-            onDragStart={() => {
-              didDragRef.current = true;
+            onPointerDown={(e) => {
+              didDragRef.current = false;
+              pointerStartRef.current = { x: e.clientX, y: e.clientY };
             }}
-            onDragEnd={(_, info) => {
-              setTimeout(() => {
-                didDragRef.current = false;
-              }, 120);
-              if (!hasMultiple) return;
-              if (info.offset.x < -45 || info.velocity.x < -280) paginate(1);
-              else if (info.offset.x > 45 || info.velocity.x > 280) paginate(-1);
+            onPointerUp={(e) => {
+              if (!pointerStartRef.current) return;
+              const dx = e.clientX - pointerStartRef.current.x;
+              const dy = e.clientY - pointerStartRef.current.y;
+              pointerStartRef.current = null;
+              if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+                didDragRef.current = true;
+                setTimeout(() => {
+                  didDragRef.current = false;
+                }, 100);
+                if (hasMultiple && Math.abs(dx) > 45) {
+                  paginate(dx < 0 ? 1 : -1);
+                }
+              }
             }}
             className="relative h-[250px] sm:h-[310px] md:h-[345px] flex items-center justify-center"
           >
@@ -341,12 +350,12 @@ export default function Projects() {
                 const item = getProjectForSlot(slot);
                 const isCenter = offset === 0;
 
-                // Concave cylinder transform: side cards curve gently toward viewer
+                // Concave cylinder transform: keep z > 0 so cards never drop behind track hit plane
                 const targetX =
                   offset === 0 ? "0%" : offset < 0 ? "-103%" : "103%";
                 const targetRotateY =
                   offset === 0 ? 0 : offset < 0 ? 22 : -22;
-                const targetZ = isCenter ? -24 : 18;
+                const targetZ = isCenter ? 4 : 42;
                 const targetScale = isCenter ? 0.96 : 0.93;
                 const targetOpacity = isCenter ? 1 : 0.42;
 
@@ -357,14 +366,14 @@ export default function Projects() {
                     variants={{
                       enter: (dir: number) => ({
                         x: dir >= 0 ? "185%" : "-185%",
-                        z: 45,
+                        z: 64,
                         scale: 0.9,
                         opacity: 0,
                         rotateY: dir >= 0 ? -32 : 32,
                       }),
                       exit: (dir: number) => ({
                         x: dir >= 0 ? "-185%" : "185%",
-                        z: 45,
+                        z: 64,
                         scale: 0.9,
                         opacity: 0,
                         rotateY: dir >= 0 ? 32 : -32,
@@ -393,7 +402,7 @@ export default function Projects() {
                 );
               })}
             </AnimatePresence>
-          </motion.div>
+          </div>
         </div>
 
         {/* Simple Minimal Caption & Symmetric Controls Below Carousel */}
