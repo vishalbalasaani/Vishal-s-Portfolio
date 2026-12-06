@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
@@ -67,11 +67,11 @@ const CAROUSEL_SPRING = {
 function DeviceStageTile({
   project,
   isCenter,
-  onSelect,
+  didDragRef,
 }: {
   project: Project;
   isCenter: boolean;
-  onSelect?: () => void;
+  didDragRef: React.RefObject<boolean>;
 }) {
   const [screenSlide, setScreenSlide] = useState(0);
   const slideCount = project.desktopImages.length;
@@ -87,23 +87,37 @@ function DeviceStageTile({
   const activeDesktopSlide = screenSlide % project.desktopImages.length;
   const activeMobileSlide = screenSlide % project.mobileImages.length;
 
-  const inner = (
-    <div className="relative h-full w-full rounded-xl sm:rounded-2xl bg-gradient-to-b from-[#17171A] to-[#111114] border border-white/[0.08] px-4 py-5 sm:px-6 sm:py-6 md:px-7 md:py-7 shadow-[0_26px_70px_rgba(0,0,0,0.85)] overflow-hidden">
-      {/* Top hairline highlight */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
-      />
+  return (
+    <a
+      href={project.demo}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`View ${project.title} live website`}
+      onClick={(e) => {
+        if (didDragRef.current) {
+          e.preventDefault();
+        }
+      }}
+      className="group/tile block h-full w-full cursor-pointer focus:outline-none"
+    >
+      <div className="relative h-full w-full rounded-xl sm:rounded-2xl bg-gradient-to-b from-[#17171A] to-[#111114] border border-white/[0.08] px-4 py-5 sm:px-6 sm:py-6 md:px-7 md:py-7 shadow-[0_26px_70px_rgba(0,0,0,0.85)] overflow-hidden transition-colors duration-200 group-hover/tile:border-white/20">
+        {/* Top hairline highlight */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
+        />
 
-      {/* Small Bare Arrow Icon inside Active Carousel Card (no fill) */}
-      {isCenter && (
+        {/* Small Bare Arrow Icon inside Carousel Card (no fill) */}
         <span
           aria-hidden="true"
-          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 text-[#A1A1AA] group-hover/tile:text-white transition-colors duration-200"
+          className={`absolute top-3 right-3 sm:top-4 sm:right-4 z-30 transition-colors duration-200 ${
+            isCenter
+              ? "text-[#A1A1AA] group-hover/tile:text-white"
+              : "text-[#A1A1AA]/70 group-hover/tile:text-white"
+          }`}
         >
           <ArrowUpRight className="w-4 h-4 sm:w-[18px] sm:h-[18px] transition-transform duration-200 group-hover/tile:translate-x-0.5 group-hover/tile:-translate-y-0.5" />
         </span>
-      )}
 
       {/* Compact Laptop + Overlapping Mobile Phone Composition */}
       <div className="relative mx-auto w-full max-w-[350px] pb-3 sm:pb-4 pr-3 sm:pr-5">
@@ -176,32 +190,8 @@ function DeviceStageTile({
           </div>
         </div>
       </div>
-    </div>
-  );
-
-  if (isCenter) {
-    return (
-      <a
-        href={project.demo}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`View ${project.title} live website`}
-        className="group/tile block h-full w-full focus:outline-none"
-      >
-        {inner}
-      </a>
-    );
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      aria-label={`Select ${project.title}`}
-      className="group/tile block h-full w-full text-left cursor-pointer focus:outline-none"
-    >
-      {inner}
-    </button>
+      </div>
+    </a>
   );
 }
 
@@ -209,6 +199,7 @@ export default function Projects() {
   const [cursor, setCursor] = useState(0);
   const [direction, setDirection] = useState(1);
   const [isPaused, setIsPaused] = useState(false);
+  const didDragRef = useRef(false);
 
   const total = projects.length;
   const activeIndex = ((cursor % total) + total) % total;
@@ -331,7 +322,13 @@ export default function Projects() {
             drag={hasMultiple ? "x" : false}
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={0.14}
+            onDragStart={() => {
+              didDragRef.current = true;
+            }}
             onDragEnd={(_, info) => {
+              setTimeout(() => {
+                didDragRef.current = false;
+              }, 120);
               if (!hasMultiple) return;
               if (info.offset.x < -45 || info.velocity.x < -280) paginate(1);
               else if (info.offset.x > 45 || info.velocity.x > 280) paginate(-1);
@@ -390,7 +387,7 @@ export default function Projects() {
                     <DeviceStageTile
                       project={item}
                       isCenter={isCenter}
-                      onSelect={isCenter ? undefined : () => paginate(offset)}
+                      didDragRef={didDragRef}
                     />
                   </motion.div>
                 );
